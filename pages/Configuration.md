@@ -32,6 +32,7 @@ Links to the default file for each platform are above. Please note that the conf
 * [`broadcast-received-log-entries`](#broadcast-received-log-entries)
 * [`redis`](#redis)
 * [`rabbitmq`](#rabbitmq)
+* [`nats`](#nats)
 
 ### Customization Settings
 * [`temporary-add-behaviour`](#temporary-add-behaviour)
@@ -285,16 +286,21 @@ If enabled and configured, LuckPerms will use the messaging system to inform oth
 If you decide to enable this feature, you should set "sync-minutes" to -1, as there is no need for LuckPerms to poll the database for changes.
 
 **Available options:**
-* **`sql`** - uses the SQL database to form a queue system for communication. Will only work when `storage-method` is set to MySQL or MariaDB. This is chosen by default when the option is set to 'none' and SQL storage is in use. Set to `notsql` to disable this.
+* **`sql`** - uses the SQL database to form a queue system for communication. Will only work when `storage-method` is set to MySQL or MariaDB.
+* **`postgresql`** - uses PostgreSQL for communication when PostgreSQL storage is configured.
 * **`pluginmsg`** - uses the plugin messaging channels to communicate. LuckPerms must be installed on your BungeeCord/Velocity proxy & all connected backend servers. This won't work if you have multiple proxies. The option needs to be set on all LP instances. Using `sql` is recommended over this option!
 * **`lilypad`** - uses LilyPad's pub sub to push changes. You need to have the LilyPad-Connect plugin installed.
-* **`redis`** - uses Redis pub sub to push changes.
-* **`rabbitmq`** - uses RabbitMQ pub sub (AMQP) to push changes.
-* **`none`** - nothing!
+* **`redis`** - uses Redis pub sub to push changes. Configure and enable [`redis`](#redis) below.
+* **`rabbitmq`** - uses RabbitMQ pub sub (AMQP) to push changes. Configure and enable [`rabbitmq`](#rabbitmq) below.
+* **`nats`** - uses NATS pub sub to push changes. Configure and enable [`nats`](#nats) below.
+* **`custom`** - uses a messaging service supplied by another plugin through the LuckPerms API.
+* **`auto`** - automatically selects a messaging service (the default). In order, LuckPerms checks whether Redis, RabbitMQ or NATS is enabled, then looks for a supported SQL storage implementation (MySQL/MariaDB or PostgreSQL). If none is found, it does not start a messaging service.
+* **`notsql`** - disables automatic messaging service setup; no messaging service is started.
+* **`none`** - legacy alias for `auto`, not a way to disable messaging.
 
 ##### Example
 ```yaml
-messaging-service: none
+messaging-service: auto
 ```
 
 ___
@@ -370,6 +376,25 @@ rabbitmq:
   vhost: '/'
   username: 'guest'
   password: 'guest'
+```
+
+---
+### `nats`
+Settings for NATS.
+
+* **`enabled`** - whether to enable the NATS messaging service.
+* **`address`** - the host to be used for NATS. Uses port 4222 by default. If you have a non-default port, specify it using `host:port`.
+* **`username`**, **`password`** - credentials for username/password authentication, if required by your NATS server.
+* **`token`** - token for token-based authentication, if required by your NATS server.
+
+##### Example
+```yaml
+nats:
+  enabled: true
+  address: localhost
+  username: ''
+  password: ''
+  token: ''
 ```
 
 ___
